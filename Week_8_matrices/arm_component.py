@@ -104,6 +104,9 @@ class ArmComponent:
         # GUIDES STEP 2: Change this to return your pose matrix
         return self.pose_matrix
 
+    def set_pose_matrix(self, pose_matrix):
+        self.pose_matrix = pose_matrix
+
     def set_to_base_shape(self, base_width=1.0, base_height=0.5):
         """ Position and orient the base of the arm (the wedge-shape at the bottom)
         Base middle should be at 0,0, wedge pointed up, base_width wide, base_height tall

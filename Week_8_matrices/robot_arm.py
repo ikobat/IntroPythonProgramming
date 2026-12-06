@@ -37,7 +37,17 @@ class RobotArm2D():
         #  component from each pair of sizes
         # Note that this makes it easy to add (or remove) links by just changing the list link_sizes
             # Add this version to our list of arm components
+        base_height, base_width = base_arm_size
+        self.base = ArmComponent(name='Base', color='blue', shape_to_use='wedge')
+        self.base.set_to_base_shape(base_width=base_width, base_height=base_height)
+        self.links = []
+        for item, (link_length, link_width) in enumerate(link_sizes):
+            link = ArmComponent(name=f"link #{item+1}", color='black', shape_to_use='square')
+            link.set_to_link_shape(link_length=link_length, link_width=link_width)
+            self.links.append(link)
 
+        self.end_location = (0.0, 0.0)
+        
     def add_gripper(self, palm_size: float, finger_length: float):
         """Extra credit - add a gripper with the given sizes"""
         # YOUR CODE HERE
@@ -74,19 +84,46 @@ class RobotArm2D():
         # Double checking that the geometry has the same number of links as the angles
         # Save the end of the last link location
             # Now do the gripper (palm)
+        if len(link_angles) != len(self.links):
+            raise ValueError("Amount of link  angles does not equal the amount of links")
+
+        local_base_top = np.array([0.0, 1.0, 1.0])
+        world_base_top = self.get_base().get_shape_matrix() @ local_base_top
+        current_mat = (mt.make_translation_matrix(d_x=world_base_top[0], d_y=world_base_top[1])
+                       @ mt.make_rotation_matrix(np.pi / 2.0))
+
+        for link_i, angle in enumerate(link_angles):
+            if link_i == 0:
+                current_mat = current_mat @ mt.make_rotation_matrix(angle)
+            else:
+                previous_length = self.get_link(link_i - 1).link_length
+                current_mat = (
+                    current_mat
+                    @ mt.make_translation_matrix(d_x=previous_length, d_y=0.0)
+                    @ mt.make_rotation_matrix(angle)
+                )
+            self.get_link(link_i).set_pose_matrix(current_mat)
+
+        if len(self.links) > 0:
+            last_link = self.get_link(len(self.links) - 1)
+            local_end_point = np.array([last_link.link_length, 0.0, 1.0])
+            world_end_point = last_link.get_pose_matrix() @ local_end_point
+            self.end_location = (float(world_end_point[0]), float(world_end_point[1]))
+        else:
+            self.end_location = (float(world_base_top[0]), float(world_base_top[1]))
 
     def get_n_links(self):
         """ Return the number of links"""
         # YOUR CODE HERE
         # GUIDE - return the number of links
-        return -1
+        return len(self.links)
     
     def get_base(self)->ArmComponent:
         """ Return the base arm component 
         @return the base component (should be of the type ArmComponent)"""
         # YOUR CODE HERE
         # GUIDE: Return the base which should be an instance ArmComponent
-        return ...
+        return self.base
     
     def get_link(self, which_link)->ArmComponent:
         """ Return one of the links component
@@ -94,7 +131,7 @@ class RobotArm2D():
         @return the ArmComponent for the link"""
         # YOUR CODE HERE
         # GUIDE: Return the nth link which should be an instance ArmComponent
-        return ...
+        return self.links[which_link]
 
     def get_gripper(self):
         """ Extra credit - return the gripper"""
@@ -106,7 +143,7 @@ class RobotArm2D():
     def get_end_location(self) -> tuple:
         """ Return the end location of the last link as a numpy array """
         # YOUR CODE HERE
-        return (0.0, 0.0)
+        return self.end_location
 
     def plot(self, axs, b_do_pose_matrix=True):
         """ Plot all arm components in the same window
