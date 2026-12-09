@@ -12,6 +12,19 @@
       "length": 59,
       "sha256": "739ed8ba1c6f85729396b19f80e92375ca96dd46bb4ccb9a08eb0e368d8f93d2",
       "pastedText": "https://www.w3schools.com/python/numpy/numpy_array_join.asp"
+    },
+    {
+      "timestamp": "2026-12-07T21:14:42.111Z",
+      "source": "geeksforgeeks.org",
+      "file": "Week_2_functions/Lab_2_functions.ipynb",
+      "cell": 42,
+      "position": {
+        "line": 7,
+        "character": 13
+      },
+      "length": 58,
+      "sha256": "30604872428dd824791d3b7c202808da45dfbd5257220c56586ea40ce33f39a2",
+      "pastedText": "https://www.geeksforgeeks.org/numpy/numpy-where-in-python/"
     }
   ]
 }
